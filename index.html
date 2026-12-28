@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parzelog</title>
+<meta name="apple-mobile-web-app-title" content="Parzelog">
+<meta name="description" content="Logbuch für den Kleingarten: Garten, Teich und Laube. Alle Daten bleiben im Browser.">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mut:#6e6e73;--line:#d9d9de;--acc:#248a3d;--Garten:#4c7a2b;--Teich:#1d6f8a;--Laube:#9a5a2c;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--mut:#98989f;--line:#38383a;--acc:#30b152;--Garten:#8fc267;--Teich:#62bcd8;--Laube:#dc9b69;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--mut:#98989f;--line:#38383a;--acc:#30b152;--Garten:#8fc267;--Teich:#62bcd8;--Laube:#dc9b69;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}h1{font-size:2rem;margin:8px 0}h2{font-size:1.15rem;margin:24px 0 8px}
+nav{display:flex;flex-wrap:wrap;gap:4px}nav a{color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:20px}nav a.on{background:var(--ink);color:var(--bg)}
+.band{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:12px 0;text-align:center;font-size:.75rem;color:var(--mut)}
+.col{display:flex;flex-direction:column-reverse;gap:2px;height:80px;overflow:hidden;border-bottom:2px solid var(--line)}.col i{height:9px;flex:none;border-radius:3px}
+.row{background:var(--card);border-left:5px solid var(--c,var(--line));padding:10px 12px;margin:6px 0;border-radius:4px;overflow-wrap:anywhere}
+small{color:var(--mut)}img{max-width:100%;max-height:220px;display:block;margin-top:6px;border-radius:4px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;width:100%;margin:4px 0}
+button{cursor:pointer;width:auto}button.main{background:var(--ink);color:var(--bg);width:100%}
+:focus-visible{outline:3px solid var(--Teich)}
+.task{display:flex;gap:12px;align-items:center;border:2px dashed var(--c);border-radius:14px;padding:10px 12px;margin:8px 0;overflow-wrap:anywhere}.task>div{flex:1;min-width:0}
+button.check{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--c);background:none;color:transparent;padding:0}button.check:hover,button.check:focus-visible{color:var(--c)}
+button.link{background:none;border:0;padding:6px 0 0;margin:0;text-decoration:underline;font-size:.85rem;color:var(--mut)}
+.due{font-size:.8rem;text-align:right;max-width:35%;color:var(--mut)}.due.now{background:var(--ink);color:var(--bg);padding:4px 10px;border-radius:20px;text-align:center}
+summary.add{cursor:pointer;padding:10px 0;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.bar select{width:auto}button.chip{border-radius:20px;padding:6px 12px}button.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}.months button{width:100%;padding:8px 0;font-weight:700}.months button:disabled{opacity:.35;font-weight:400;cursor:default}.months .cur{border:2px solid var(--ink)}
+section h3{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);margin:8px 0 0;padding:8px 0;font-size:1rem;border-bottom:2px solid var(--line)}section{scroll-margin-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:2}h3{z-index:1}
+.ln{border-bottom:1px solid var(--line)}.ln summary{display:flex;gap:10px;align-items:center;padding:10px 0;cursor:pointer;list-style:none}.ln summary::-webkit-details-marker{display:none}.ln summary::after{content:"›";color:var(--mut)}.ln[open] summary::after{content:"⌄"}
+.ln summary>span:nth-of-type(2){flex:1;min-width:0;overflow-wrap:anywhere}.ln i{width:10px;height:10px;border-radius:50%;flex:none}.day{width:5.5em;flex:none;color:var(--mut);font-size:.85rem}.more{padding:0 0 10px}
+button[data-delobj],button[data-deltask]{background:#b3261e;border-color:#b3261e;color:#fff}
+h1{font-size:1.4rem;margin:0 0 4px}label{display:block;margin-top:4px}#df>b{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--card);border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px))}
+nav{padding:8px 4px calc(16px + env(safe-area-inset-bottom,0px))}
+nav a,nav a.on{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:56px;padding:0;background:none;color:var(--ink);font-size:.75rem;border-radius:12px}
+nav svg{width:48px;height:32px;padding:4px 12px;border-radius:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{font-weight:700}nav a.on svg{background:var(--ink);color:var(--bg)}
+nav a[href="#neu"] svg{width:56px;height:56px;padding:14px;border-radius:50%;margin-top:-22px;background:var(--ink);color:var(--bg);stroke-width:2.8}nav a.on[href="#neu"] svg{outline:3px solid var(--Garten)}
+main{padding-bottom:128px}.flat .col{height:36px}
+.bar{flex-wrap:nowrap;overflow-x:auto}.bar select{padding:6px}button.chip{padding:6px 8px;flex:none;font-size:.9rem}.bar:has(#exp){display:block}
+.more{margin:0 0 8px 16px;padding:10px;background:var(--card);border-radius:8px}
+.danger{margin-top:32px;border:2px solid #b3261e;border-radius:8px;padding:10px}#clear{background:#b3261e;border-color:#b3261e;color:#fff}
+summary.newtask{list-style:none;text-align:center;background:var(--ink);color:var(--bg);border-radius:12px;padding:14px;margin-bottom:8px}summary.newtask::-webkit-details-marker{display:none}
+.pre{white-space:pre-wrap}
+.pre{margin:8px 0}#st{display:block;margin:-8px 0 12px}#st:empty{display:none}.ln[open]{padding-bottom:10px}.more{margin-bottom:0}
+main{max-width:560px}h1{font-size:32px;margin:8px 0 16px}
+@media screen{#v>h2:first-child{display:none}}
+input,select,textarea{background:var(--bg);border:0;border-radius:8px}
+form:not(.task),details.row,.row,.ln,.task{background:var(--card);border-radius:14px}
+form:not(.task){padding:14px;margin:8px 0}form.row{border-left:0}
+#v>select,.bar select{background:var(--card)}
+.row{border-left-width:4px;padding:14px;margin:0 0 12px}
+.ln{border:0;padding:0 14px;margin-bottom:8px}.more{background:var(--bg);margin-left:0}section h3{border-bottom:0}
+.task{border-width:1.5px}
+button{background:none;color:var(--acc);border:0;border-radius:10px;padding:10px 16px}
+button.main,#exp,#all,summary.newtask{background:var(--acc);color:#fff}
+button.chip,.months button{background:var(--card);color:var(--ink)}button.chip[aria-pressed=true]{background:var(--acc);color:#fff}.months .cur{border:2px solid var(--acc)}
+button.check{border:2px solid var(--c);color:transparent;padding:0}
+.more button,.row button[data-obj]{background:var(--card);padding:8px 12px}.row button[data-obj]{background:var(--bg)}
+button[data-delobj],button[data-deltask],#clear{background:#d70015;color:#fff}
+nav{padding-left:0;padding-right:0}nav a,nav a.on{color:var(--mut)}nav a.on{color:var(--acc)}nav a.on svg{background:none;color:var(--acc)}
+nav a[href="#neu"] svg,nav a.on[href="#neu"] svg{background:var(--acc);color:#fff}nav a.on[href="#neu"] svg{outline:3px solid var(--line)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--card);border-radius:14px;padding:14px 8px;color:var(--ink);text-decoration:none;min-width:0;overflow-wrap:anywhere}
+.sym{width:56px;height:56px;fill:none;stroke:var(--c);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;justify-content:space-between;align-items:center}.back{color:var(--acc);text-decoration:none;padding:10px 0}
+.hero{background:var(--card);border-radius:14px;display:flex;justify-content:center;padding:18px;margin-bottom:12px}.hero .sym{width:88px;height:88px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.facts div{background:var(--card);border-radius:14px;padding:10px 12px;min-width:0;overflow-wrap:anywhere}.facts small{display:block}
+@media print{nav,button,select,.noprint{display:none}body{background:#fff;color:#000}.row{break-inside:avoid}}
+</style></head><body><main><h1 id="title">Aufgaben</h1><nav id="nav"></nav><small id="st" role="status"></small><div id="v"></div></main>
+<script src="storage.js"></script>
+<script>
+const A=['Garten','Teich','Laube'],Y=new Date().getFullYear();
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=iso(new Date());
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const de=d=>d.split('-').reverse().join('.');
+let S={e:[],o:[],t:[]},F='Alle',J=Y,ready=false,last=new Map(),queue=Promise.resolve(),dirty=false;
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const say=m=>{document.getElementById('st').textContent=m};
+const ser=(l,x)=>l=='o'?{n:x[0],a:x[1],i:x[2]||'',x:x[3]||{}}:l=='t'?{a:x.a,t:x.t,d:x.d||'',m:x.m||''}:{a:x.a,o:x.o||'',t:x.t,d:x.d,n:x.n||'',p:x.p||''};
+async function flush(){const now=new Set();
+for(const l of ['o','t','e'])for(const x of [...S[l]]){x.k=x.k||rid();const key=l+'/'+x.k;now.add(key);
+const data=ser(l,x),s=JSON.stringify(data);if(last.get(key)==s)continue;await store.put(l,x.k,data);last.set(key,s)}
+for(const key of [...last.keys()])if(!now.has(key)){const[l,k]=key.split('/');await store.del(l,k);last.delete(key)}}
+function save(){if(!ready)return queue;dirty=true;say('Speichert …');return queue=queue.then(flush).then(()=>{dirty=false;say('')},()=>{say('Nicht gespeichert. Speicher voll oder gesperrt. Bitte die Seite offen lassen.')})}
+async function load(){const n={e:[],o:[],t:[]},seen=new Map();
+for(const l of ['o','t','e']){for(const [id,d] of await store.all(l)){const x=l=='o'?[d.n,d.a,d.i,d.x]:{...d};x.k=id;n[l].push(x);seen.set(l+'/'+id,JSON.stringify(ser(l,x)))}n[l].sort((a,b)=>a.k.localeCompare(b.k))}
+S=n;last=seen}
+async function start(){try{await load();ready=true;draw()}catch(x){say('Daten konnten nicht geladen werden. Im privaten Modus ist kein Speichern möglich.')}}
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!='visible'||!ready)return;await queue;if(dirty||ED||location.hash=='#neu'||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;try{await load();draw()}catch(x){}});
+const opts=(l,s)=>l.map(x=>`<option ${x==s?'selected':''}>${esc(x)}</option>`).join('');
+const sorted=l=>[...l].sort((a,b)=>b.d.localeCompare(a.d));
+let ED=null,G='Alle';
+const editing=(k,x)=>ED&&ED.k==k&&ED.x===x;
+const cancel='<button type="button" data-cancel="1">Abbrechen</button>';
+const objOpts=(a,s)=>'<option value="">Ohne Objekt</option>'+opts(S.o.filter(o=>o[1]==a||o[0]==s).map(o=>o[0]),s);
+const eForm=e=>`<form id="ee" class="row" style="--c:var(--${e.a})"><label>Bereich<select name="a">${opts(A,e.a)}</select></label><label>Objekt<select name="o">${objOpts(e.a,e.o)}</select></label><input name="t" required value="${esc(e.t)}" aria-label="Tätigkeit"><input name="d" type="date" required value="${e.d}"><textarea name="n" aria-label="Notiz">${esc(e.n)}</textarea><label>${e.p?'Foto ersetzen':'Foto'}<input name="p" type="file" accept="image/*"></label>${e.p?'<label><input type="checkbox" name="x" style="width:auto"> Foto entfernen</label>':''}<button class="main">Änderungen speichern</button>${cancel}</form>`;
+const FL={typ:'Typ (Baum, Strauch)',art:'Obstart',sorte:'Sorte',pj:'Pflanzjahr',von:'Ernte ab Monat (1–12)',bis:'Ernte bis Monat (1–12)',bef:'Befruchter',zust:'Zustand',ernte:'Ernte je Jahr',pflege:'Pflegehinweise'};
+const mon=m=>new Date(2000,m-1,1).toLocaleDateString('de-DE',{month:'short'});
+const harvest=x=>x?.von?mon(+x.von)+(x.bis?' – '+mon(+x.bis):''):'';
+const byHarvest=(p,q)=>(+p[3]?.von||99)-(+q[3]?.von||99)||p[0].localeCompare(q[0],'de');
+const fields=x=>Object.entries(FL).map(([k,n])=>`<label>${n}${k=='ernte'||k=='pflege'?`<textarea name="${k}" rows="4">${esc(x?.[k])}</textarea>`:`<input name="${k}" value="${esc(x?.[k])}">`}</label>`).join('');
+const facts=(x,l)=>{const cut=sorted(l).find(e=>/schnitt|geschnitten/i.test(e.t));return Object.entries(FL).filter(([k])=>x?.[k]&&!['von','bis','pflege','ernte'].includes(k)).map(([k,n])=>`<div><small>${n.split(' (')[0]}:</small> ${esc(x[k])}</div>`).join('')+(harvest(x)?`<div><small>Erntezeit:</small> ${harvest(x)}</div>`:'')+(cut?`<div><small>Letzter Schnitt:</small> ${de(cut.d)}</div>`:'')+(x?.ernte?`<p class="pre"><small>Ernte je Jahr</small><br>${esc(x.ernte)}</p>`:'')+(x?.pflege?`<details><summary class="add">Pflegehinweise</summary><p class="pre">${esc(x.pflege)}</p></details>`:'')};
+const oForm=([n,a,i,x])=>`<form id="eo"><input name="n" required value="${esc(n)}" aria-label="Name"><select name="a">${opts(A,a)}</select><label>Notiz<textarea name="i">${esc(i)}</textarea></label>${a=='Garten'?fields(x):''}<button class="main">Änderungen speichern</button>${cancel} <button type="button" data-delobj="1">Objekt löschen</button></form>`;
+const tForm=t=>`<form id="et" class="row" style="--c:var(--${t.a})"><input name="t" required value="${esc(t.t)}" aria-label="Aufgabe"><select name="a">${opts(A,t.a)}</select><label>Fällig am (optional)<input name="d" type="date" value="${t.d}"></label><label>Wiederholung in Monaten (optional)<input name="m" type="number" min="1" value="${t.m}"></label><button class="main">Änderungen speichern</button>${cancel} <button type="button" data-deltask="${S.t.indexOf(t)}">Aufgabe löschen</button></form>`;
+const row=e=>editing('e',e)?eForm(e):`<div class="row" style="--c:var(--${e.a})"><b>${esc(e.t)}</b>${e.o?' · '+esc(e.o):''}<br><small>${de(e.d)}, ${e.a}</small>${e.n?'<div>'+esc(e.n)+'</div>':''}${e.p?`<img src="${esc(e.p)}" alt="Foto">`:''}</div>`;
+const list=l=>l.length?sorted(l).map(row).join(''):'<p>Noch keine Einträge. Lege unter „Erfassen“ den ersten an.</p>';
+const band=y=>'<div class="band">'+[...'JFMAMJJASOND'].map((m,i)=>`<div><div class="col">${S.e.filter(e=>+e.d.slice(0,4)==y&&+e.d.slice(5,7)==i+1).map(e=>`<i style="background:var(--${e.a})" title="${esc(e.t)}"></i>`).join('')}</div>${m}</div>`).join('')+'</div>'+A.map(a=>`<span style="color:var(--${a})">■ ${a}</span> `).join('');
+const doneForm=t=>`<form id="df" class="task" style="--c:var(--${t.a});display:block"><b>${esc(t.t)}</b><label>Erledigt am<input name="d" type="date" required value="${today}"></label><select name="o" aria-label="Objekt"><option value="">Ohne Objekt</option>${opts(S.o.filter(o=>o[1]==t.a).map(o=>o[0]))}</select><textarea name="n" placeholder="Notiz (optional)"></textarea><label>Foto (optional)<input name="p" type="file" accept="image/*"></label><button class="main">Als Eintrag festhalten</button>${cancel}</form>`;
+function tasks(){const card=t=>{if(editing('t',t))return tForm(t);if(editing('done',t))return doneForm(t);const i=S.t.indexOf(t),n=Math.round((Date.parse(today)-Date.parse(t.d))/864e5),due=!t.d?'':n>0?`seit ${n} ${n==1?'Tag':'Tagen'} fällig`:n==0?'heute fällig':'am '+de(t.d);
+return`<div class="task" style="--c:var(--${t.a})"><button class="check" data-done="${i}" aria-label="${esc(t.t)} als erledigt abhaken" title="Als erledigt abhaken">✓</button><div><b>${esc(t.t)}</b><br><small>${t.a}${!+t.m?'':t.m==1?', monatlich':', alle '+t.m+' Monate'}</small><br><button class="link" data-task="${i}">Bearbeiten</button></div><span class="due ${n>=0?'now':''}">${due}</span></div>`};
+const l=[...S.t].sort((a,b)=>a.d.localeCompare(b.d)),g=(h,x)=>x.length?`<h2>${h}</h2>`+x.map(card).join(''):'';
+return l.length?g('Jetzt fällig',l.filter(t=>t.d&&t.d<=today))+g('Demnächst',l.filter(t=>t.d>today))+g('Irgendwann',l.filter(t=>!t.d)):'<h2>Aufgaben</h2><p>Noch keine Aufgaben. Lege unten die erste an.</p>'}
+let Z=Y;
+function line(e,full){if(editing('e',e))return eForm(e);const i=S.e.indexOf(e),wd=new Date(e.d+'T12:00').toLocaleDateString('de-DE',{weekday:'short'});
+return`<details class="ln"><summary><span class="day">${full?de(e.d):e.d.slice(8)+'. '+wd}</span><i style="background:var(--${e.a})" title="${e.a}" aria-label="${e.a}"></i><span>${esc(e.t)}${e.o&&!full?' · <small>'+esc(e.o)+'</small>':''}</span>${e.p?'<span aria-label="mit Foto">📷</span>':''}</summary><div class="more"><small>${de(e.d)}, ${e.a}</small>${e.n?'<div>'+esc(e.n)+'</div>':''}${e.p?`<img src="${esc(e.p)}" alt="Foto">`:''}<button data-edit="${i}">Bearbeiten</button> <button data-del="${i}">Löschen</button></div></details>`}
+function timeline(){const years=[...new Set([Y,...S.e.map(e=>+e.d.slice(0,4))])].sort();if(!years.includes(Z))Z=Y;
+const l=sorted(S.e.filter(e=>+e.d.slice(0,4)==Z&&(F=='Alle'||e.a==F))),months=[...new Set(l.map(e=>e.d.slice(5,7)))],name=m=>new Date(Z,m-1,1).toLocaleDateString('de-DE',{month:'long'});
+return`<h2>Zeitleiste</h2><div class="bar"><select id="zj" aria-label="Jahr">${opts(years,Z)}</select>${['Alle',...A].map(a=>`<button class="chip" data-f="${a}" aria-pressed="${a==F}">${a}</button>`).join('')}</div><div class="months">${[...'JFMAMJJASOND'].map((c,k)=>{const m=String(k+1).padStart(2,'0');return`<button data-m="${m}" aria-label="${name(k+1)}" ${months.includes(m)?'':'disabled'} class="${m==today.slice(5,7)&&Z==Y?'cur':''}">${c}</button>`}).join('')}</div>${months.map(m=>`<section id="m${m}"><h3>${name(+m)} ${Z}</h3>${l.filter(e=>e.d.slice(5,7)==m).map(e=>line(e)).join('')}</section>`).join('')||'<p>Keine Einträge für diese Auswahl.</p>'}`}
+let M='';
+function merge(j){const s=x=>String(x??''),key=q=>JSON.stringify([q.a,q.o||'',q.t,q.d,q.n||'']),tk=q=>JSON.stringify([q.a,q.t,q.d||'',s(q.m)]);let no=0,ne=0,nt=0;
+for(const q of j.o||[]){if(!Array.isArray(q)||!s(q[0])||!A.includes(q[1])||S.o.some(x=>x[0]==s(q[0])))continue;S.o.push([s(q[0]),q[1],s(q[2]),Object.fromEntries(Object.keys(FL).map(k=>[k,s(q[3]?.[k])]))]);no++}
+const have=new Set(S.e.map(key)),haveT=new Set(S.t.map(tk)),date=d=>/^\d{4}-\d\d-\d\d$/.test(d);
+for(const q of j.e||[]){if(!q||!A.includes(q.a)||!date(q.d)||(q.o&&!S.o.some(x=>x[0]==q.o)))continue;const n={a:q.a,o:s(q.o),t:s(q.t),d:q.d,n:s(q.n),p:s(q.p).startsWith('data:image/')?q.p:''};if(!have.has(key(n))){S.e.push(n);have.add(key(n));ne++}}
+for(const q of j.t||[]){if(!q||!A.includes(q.a)||(q.d&&!date(q.d)))continue;const n={a:q.a,t:s(q.t),d:s(q.d),m:+q.m>0?s(+q.m):''};if(!haveT.has(tk(n))){S.t.push(n);haveT.add(tk(n));nt++}}
+return`${no} Objekte, ${ne} Einträge und ${nt} Aufgaben importiert.`}
+async function inline(list){let missing=0;const out=[];for(const q of list){let p=q.p||'';if(p&&!p.startsWith('data:'))try{const r=await fetch(p);if(!r.ok)throw 0;const b=await r.blob();p=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)})}catch(x){p='';missing++}out.push({...q,p,pid:undefined,k:undefined})}return{out,missing}}
+async function exportData(all){const o=S.o.filter(q=>all||G=='Alle'||q[1]==G),names=o.map(q=>q[0]);
+if(!all&&!o.length){M='Keine Objekte zum Exportieren.';return draw()}
+try{
+const{out,missing}=await inline(all?S.e:S.e.filter(q=>names.includes(q.o)));
+await store.download({filename:`parzelog-${all?'gesamt':'objekte'}-${today}.json`,data:JSON.stringify({format:all?'parzelog-gesamt':'parzelog-objekte',o,e:out,t:all?S.t:[]})});M=missing?`Exportiert, aber ${missing} Fotos fehlen in der Datei.`:'Export gespeichert.'}catch(x){M='Export nicht abgeschlossen.'}draw()}
+async function importObj(f){try{const j=JSON.parse(await f.text());if(!/^(parzelog|gartenjahr)-(objekte|gesamt)$/.test(j.format))throw 0;M=merge(j)+' Vorhandenes wurde nicht überschrieben.';save()}catch(x){M='Die Datei ist kein Export aus Parzelog.'}draw()}
+const olink=n=>'#objekt/'+encodeURIComponent(n);
+const SYM={Baum:'M12 22v-6M12 16a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13z',Strauch:'M3 20h18M7 20a4 4 0 0 1-1-8 6 6 0 0 1 12 0 4 4 0 0 1-1 8M12 20v-6',Garten:'M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7zM12 12c0-4 3-6 8-6 0 4-3 6-8 6z',Teich:'M2 9q2.5-3 5 0t5 0 5 0 5 0M2 15q2.5-3 5 0t5 0 5 0 5 0',Laube:'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6'};
+const sym=o=>`<svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="${SYM[o[1]=='Garten'&&SYM[o[3]?.typ]?o[3].typ:o[1]]}"/></svg>`;
+const current=()=>{try{const n=decodeURIComponent(location.hash.slice(8));return S.o.find(o=>o[0]==n)}catch(x){}};
+function detail(){const o=current();if(!o)return'<a class="back" href="#objekte">‹ Objekte</a><p>Dieses Objekt gibt es nicht mehr.</p>';
+const[n,a,i,x={}]=o,k=S.o.indexOf(o),l=sorted(S.e.filter(e=>e.o==n));
+if(editing('o',o))return oForm(o);
+const cut=l.find(e=>/schnitt|geschnitten/i.test(e.t)),info=[['Bereich',a],['Obstart',x.art],['Sorte',x.sorte],['Pflanzjahr',x.pj],['Zustand',x.zust],['Befruchter',x.bef],['Erntezeit',harvest(x)],['Letzter Schnitt',cut&&de(cut.d)]].filter(q=>q[1]);
+return`<div class="top"><a class="back" href="#objekte">‹ Objekte</a><button data-obj="${k}">Bearbeiten</button></div><div class="hero" style="--c:var(--${a})">${sym(o)}</div><div class="facts">${info.map(([t,v])=>`<div><small>${t}</small><b>${esc(v)}</b></div>`).join('')}</div>${i?`<div class="row" style="--c:var(--${a})"><div class="pre">${esc(i)}</div></div>`:''}${x.ernte?`<h2>Ernte je Jahr</h2><div class="row" style="--c:var(--${a})"><div class="pre">${esc(x.ernte)}</div></div>`:''}${x.pflege?`<details class="row" style="--c:var(--${a})"><summary><b>Pflegehinweise</b></summary><div class="pre">${esc(x.pflege)}</div></details>`:''}<h2>Verlauf</h2>${l.length?l.map(e=>line(e,true)).join(''):'<p>Noch keine Einträge.</p>'}<button class="main" data-new="${k}">Eintrag erfassen</button>`}
+let PRE=null;
+const V={
+start:()=>`<details><summary class="add newtask">+ Neue Aufgabe</summary><form id="ft"><input name="t" required placeholder="Neue Aufgabe"><select name="a">${opts(A)}</select><label>Fällig am (optional)<input name="d" type="date"></label><label>Wiederholung in Monaten (optional)<input name="m" type="number" min="1"></label><button class="main">Aufgabe anlegen</button></form></details>${tasks()}`,
+neu:()=>`<h2>Eintrag erfassen</h2><form id="fe"><label>Bereich<select name="a">${opts(A,PRE?.a)}</select></label><label>Objekt<select name="o">${objOpts(PRE?.a||A[0],PRE?.o)}</select></label><input name="t" required placeholder="Was hast du gemacht?"><input name="d" type="date" required value="${today}"><textarea name="n" placeholder="Notiz"></textarea><label>Foto<input name="p" type="file" accept="image/*"></label><button class="main">Eintrag speichern</button></form>`,
+zeit:()=>timeline(),
+objekte:()=>{const l=[...S.o].sort(byHarvest).filter(o=>G=='Alle'||o[1]==G);return`<div class="bar">${['Alle',...A].map(a=>`<button class="chip" data-g="${a}" aria-pressed="${a==G}">${a}</button>`).join('')}</div><div class="tiles">${l.map(o=>`<a class="tile" style="--c:var(--${o[1]})" href="${olink(o[0])}">${sym(o)}<b>${esc(o[0])}</b><small>${harvest(o[3])?'Ernte '+harvest(o[3]):o[1]}</small></a>`).join('')}</div>${l.length?'':'<p>In diesem Bereich gibt es noch keine Objekte.</p>'}<details><summary class="add newtask">+ Neues Objekt</summary><form id="fo"><input name="n" required placeholder="Name des Objekts"><select name="a">${opts(A,G)}</select><input name="i" placeholder="Stammdaten, z. B. Sorte"><button class="main">Objekt anlegen</button></form></details><h2>Import und Export</h2><div class="bar"><button id="exp">Objekte exportieren</button><label>Objekte importieren<input id="imp" type="file" accept=".json,application/json"></label></div><p role="status">${esc(M)}</p>`},
+objekt:()=>detail(),
+jahr:()=>{const l=S.e.filter(e=>e.d.startsWith(J+'-'));return`<h2>Jahresdokumentation ${J}</h2><select id="j">${opts([...new Set([Y,...S.e.map(e=>+e.d.slice(0,4))])].sort(),J)}</select><p>${l.length} Einträge</p>${band(J)}${A.map(a=>`<h2>${a}</h2>${list(l.filter(e=>e.a==a).reverse())}`).join('')}<button class="noprint" data-print="1">Drucken oder als PDF sichern</button><div class="noprint"><h2>Sicherung</h2><p role="status">${esc(M)}</p><button id="all">Gesamtexport speichern</button><label>Sicherung importieren<input id="imp" type="file" accept=".json,application/json"></label></div><details class="danger noprint"><summary>Alle Daten löschen</summary><p>Entfernt alle Einträge, Objekte, Aufgaben und Fotos in diesem Browser. Das lässt sich nicht rückgängig machen. Speichere vorher einen Gesamtexport.</p><button id="clear">Endgültig alles löschen</button></details>`}};
+const I={start:'M4 6l2 2 3-4M4 17l2 2 3-4M13 6h7M13 17h7',zeit:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',neu:'M12 5v14M5 12h14',objekte:'M5 19C4 9 11 4 20 4c0 10-6 16-15 15zM5 19l8-8',jahr:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14'};
+const N={start:'Aufgaben',zeit:'Zeitleiste',neu:'Erfassen',objekte:'Objekte',jahr:'Jahresbuch'};
+function draw(){if(!ready){v.innerHTML='<p>Lade Daten …</p>';return}
+let h=location.hash.slice(1).split('/')[0];if(!V[h])h='start';if(h!='neu')PRE=null;const tab=h=='objekt'?'objekte':h;
+document.getElementById('title').textContent=h=='objekt'?current()?.[0]||'Objekt':N[h];nav.innerHTML=Object.entries(N).map(([k,n])=>`<a href="#${k}" class="${k==tab?'on':''}" ${k==tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>${n}</a>`).join('');v.innerHTML=V[h]()}
+addEventListener('hashchange',()=>{ED=null;M='';draw();scrollTo(0,0)});
+v.addEventListener('input',e=>e.target.setCustomValidity?.(''));
+v.addEventListener('change',e=>{const o=e.target.name=='a'&&e.target.form?.elements.o;if(o)o.innerHTML=objOpts(e.target.value);if(e.target.id=='zj'){Z=+e.target.value;ED=null;draw()}if(e.target.id=='imp'&&e.target.files[0])importObj(e.target.files[0]);if(e.target.id=='g'){M='';G=e.target.value;ED=null;draw()}if(e.target.id=='f'){F=e.target.value;draw()}if(e.target.id=='j'){J=+e.target.value;draw()}});
+let armed;
+v.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.delobj){if(armed!==b){armed=b;b.textContent='Wirklich löschen? Einträge bleiben erhalten';return}const o=ED.x;S.e.forEach(q=>{if(q.o==o[0])q.o=''});S.o.splice(S.o.indexOf(o),1);ED=null;save();history.replaceState(null,'','#objekte');draw();scrollTo(0,0);return}
+if(b.dataset.deltask!=null){if(armed!==b){armed=b;b.textContent='Wirklich löschen?';return}S.t.splice(b.dataset.deltask,1);ED=null;save();draw();return}
+if(b.dataset.print){print();return}
+if(b.id=='exp'){exportData(false);return}
+if(b.id=='all'){exportData(true);return}
+if(b.dataset.edit!=null){ED={k:'e',x:S.e[b.dataset.edit]};draw();return}
+if(b.dataset.obj!=null){ED={k:'o',x:S.o[b.dataset.obj]};draw();scrollTo(0,0);return}
+if(b.dataset.g){G=b.dataset.g;M='';draw();return}
+if(b.dataset.new!=null){const o=S.o[b.dataset.new];PRE={a:o[1],o:o[0]};location.hash='neu';return}
+if(b.dataset.f){F=b.dataset.f;ED=null;draw();return}
+if(b.dataset.m){document.getElementById('m'+b.dataset.m).scrollIntoView();return}
+if(b.dataset.done!=null){ED={k:'done',x:S.t[b.dataset.done]};draw();return}
+if(b.dataset.task!=null){ED={k:'t',x:S.t[b.dataset.task]};draw();return}
+if(b.dataset.cancel){ED=null;draw();return}
+if(b.dataset.del!=null||b.id=='clear'){if(armed!==b){armed=b;b.textContent='Wirklich löschen?';return}
+ED=null;if(b.id=='clear')S={e:[],o:[],t:[]};else S.e.splice(b.dataset.del,1)}
+else return;save();draw()});
+const photo=f=>new Promise(r=>{if(!f||!f.size)return r('');const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,900/Math.max(i.width,i.height));c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.7))};i.onerror=()=>r('');i.src=u});
+v.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+if(f.id=='df'){const t=ED.x;f.querySelector('button').disabled=true;const p=await photo(d.p);S.e.push({a:t.a,t:t.t,d:d.d,o:d.o,n:d.n,p});
+if(+t.m){const x=new Date(d.d+'T12:00'),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+ +t.m);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));t.d=iso(x)}else S.t.splice(S.t.indexOf(t),1);
+Z=+d.d.slice(0,4);F='Alle';ED=null;save();draw();return}
+if(f.id=='et'){Object.assign(ED.x,d);ED=null;save();draw();return}
+if(f.id=='eo'){const o=ED.x,old=o[0];if(S.o.some(q=>q!==o&&q[0]==d.n)){f.elements.n.setCustomValidity('Diesen Namen gibt es schon.');f.reportValidity();return}
+S.e.forEach(q=>{if(q.o==old)q.o=d.n});o.splice(0,3,d.n,d.a,d.i);if('typ' in d)o[3]=Object.fromEntries(Object.keys(FL).map(k=>[k,d[k]||'']));ED=null;history.replaceState(null,'',olink(d.n));save();draw();scrollTo(0,0);return}
+if(f.id=='ee'){const q=ED.x;f.querySelector('button').disabled=true;const p=await photo(d.p);q.p=p||(d.x?'':q.p);Object.assign(q,{a:d.a,o:d.o,t:d.t,d:d.d,n:d.n});ED=null;save();draw();return}
+if(f.id=='fo'&&S.o.some(q=>q[0]==d.n)){f.elements.n.setCustomValidity('Diesen Namen gibt es schon.');f.reportValidity();return}
+f.querySelector('button').disabled=true;
+if(f.id=='fe'){d.p=await photo(d.p);S.e.push(d);Z=+d.d.slice(0,4);F='Alle';save();location.hash='zeit';return}
+if(f.id=='ft')S.t.push(d);else{S.o.push([d.n,d.a,d.i]);if(G!='Alle')G=d.a}save();draw()});
+draw();start();
+</script></body></html>

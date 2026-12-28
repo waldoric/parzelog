@@ -1,0 +1,3 @@
+# Exportierte Daten nie ins Repository
+*.json
+.DS_Store
